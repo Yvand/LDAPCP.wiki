@@ -31,43 +31,6 @@ $publish = New-Object System.EnterpriseServices.Internal.Publish
 $publish.GacInstall("C:\Data\Dev\ldapcp.dll")
 ```
 
-## How to install LDAPCP
-- Download [latest release of LDAPCP.wsp](https://github.com/Yvand/LDAPCP/releases).
-- Install and deploy the solution (that will automatically activate the "LDAPCP" farm-scoped feature):
-```powershell
-Add-SPSolution -LiteralPath "PATH TO WSP FILE"
-Install-SPSolution -Identity "LDAPCP.wsp" -GACDeployment
-```
-- At this point claim provider is inactive and it must be associated to an SPTrustedIdentityTokenIssuer to work:
-```powershell
-$trust = Get-SPTrustedIdentityTokenIssuer "SPTRUST NAME"
-$trust.ClaimProviderName = "LDAPCP"
-$trust.Update()
-```
-
-## How to update LDAPCP
-Run Update-SPSolution cmdlet to start a timer job that that will deploy the update:
-```powershell
-Update-SPSolution -GACDeployment -Identity "LDAPCP.wsp" -LiteralPath "C:\Data\Dev\LDAPCP.wsp"
-```
-You can monitor the progress in farm solutions page in central administration.
-
-## How to remove LDAPCP
-Randomly, SharePoint doesn’t uninstall the solution correctly: it removes the assembly too early and fails to call the feature receiver... When this happens, the claims provider is not removed and that causes issues when you re-install it.
-To uninstall safely, **deactivate the farm feature before retracting the solution**:
-```powershell
-Disable-SPFeature -identity "LDAPCP"
-Uninstall-SPSolution -Identity "LDAPCP.wsp"
-# Wait for the timer job to complete
-Remove-SPSolution -Identity "LDAPCP.wsp"
-```
-Validate that claims provider was removed:
-```powershell
-Get-SPClaimProvider| ft DisplayName
-# If LDAPCP appears in cmdlet above, remove it:
-Remove-SPClaimProvider LDAPCP
-```
-
 ## Claims supported
 LDAPCP has a default mapping between claim types and LDAP attributes, but this can be customized in “Claims table” page available in Central Administration/Security.
 
