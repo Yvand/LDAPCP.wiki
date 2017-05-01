@@ -1,7 +1,11 @@
-# LDAPCP for SharePoint 2013 and 2016
+LDAPCP for SharePoint 2013 and 2016
+===================
 This claims provider queries Active Directory and LDAP servers to enhance people picker with a great search experience in trusted authentication (typically ADFS). It was formerly hosted on [Codeplex](https://ldapcp.codeplex.com/).
 
-## Features
+![People picker with LDAPCP](https://cloud.githubusercontent.com/assets/8788631/25440961/3b8db40a-2aa1-11e7-9070-aee808950f38.PNG)
+
+Features
+-------------
 - Easy to configure with administration pages added in Central administration > Security. 
 - Queries multiple servers in parallel (multi-threaded connections). 
 - Populates properties (e.g. email, SIP, display name) upon permission creation. 
@@ -11,7 +15,8 @@ This claims provider queries Active Directory and LDAP servers to enhance people
 - Ensures thread safety. 
 - Implements augmentation to add group membership to security tokens.
 
-## Customization capabilities
+Customization capabilities
+-------------
 - Customize list of claim types, and their mapping with LDAP objects. 
 - Enable/disable augmentation globally or per LDAP connection. 
 - Customize display of permissions. 
@@ -21,7 +26,8 @@ This claims provider queries Active Directory and LDAP servers to enhance people
 - Hide disabled users and distribution lists. 
 - Developers can easily do a lot more by inheriting base class.
 
-## Important - Limitations
+Important - Limitations
+-------------
 Due to limitations of SharePoint API, do not associate LDAPCP with more than 1 SPTrustedIdentityTokenIssuer. Developers can bypass this limitation by inheriting LDAPCP to create new claims providers (with different names). Read “Developers section” below for further information.
 
 You must manually deploy ldapcp.dll on SharePoint servers that do not have SharePoint service "Microsoft SharePoint Foundation Web Application" started. You can use this PowerShell script:
@@ -31,7 +37,8 @@ $publish = New-Object System.EnterpriseServices.Internal.Publish
 $publish.GacInstall("C:\Data\Dev\ldapcp.dll")
 ```
 
-## Claims supported
+Claims supported
+-------------
 LDAPCP has a default mapping between claim types and LDAP attributes, but this can be customized in “Claims table” page available in Central Administration/Security.
 
 Default list:
@@ -51,17 +58,3 @@ Default list:
 None of the claim types above is mandatory in the SPTrust, but the identity claim must either be one of them, or added through LDAPCP admin pages.
 
 To enhance search experience, LDAPCP also queries user input against common LDAP attributes such as the display name (displayName) and the common name (cn).
-
-## Developers corner
-Project has evolved a lot since it started, and now most of the customizations can be made with LDAPCP administration pages, but some still require custom development:
-- Use LDAPCP with multiple SPTrustedIdentityTokenIssuer objects. 
-- Fully customize the display text or the value of permissions created by LDAPCP.
-
-For that, it is required to create a custom class that inherits LDAPCP class. "LDAPCP for Developers.zip" contains a Visual Studio project with sample classes that cover various scenarios. Only 1 inherited claim provider is installed at a time, you need to edit the feature event receiver to install the claim provider you want to test.
-Common mistakes to avoid: 
-- **Always deactivate the farm feature before retracting the solution** (see "how to remove" above to understand why). 
-- If you create your own SharePoint solution, **DO NOT forget to include the ldapcp.dll assembly in the wsp package**.
-
-If you did any of the mistakes above, you will likely experience issues when you try to redeploy the solution because the feature was already installed. All features in the solution must be uninstalled before it can be redeployed.
-
-In any case, do not directly edit LDAPCP class, it has been designed to be inherited so that you can customize it to fit your needs. If a scenario that you need is not covered, please submit it in the discussions tab.
