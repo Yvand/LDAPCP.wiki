@@ -1,5 +1,3 @@
-LDAPCP for SharePoint 2013 and 2016
-===================
 This claims provider queries Active Directory and LDAP servers to enhance people picker with a great search experience in trusted authentication (typically ADFS). It was formerly hosted on [Codeplex](https://ldapcp.codeplex.com/).
 
 ![People picker with LDAPCP](https://cloud.githubusercontent.com/assets/8788631/25440961/3b8db40a-2aa1-11e7-9070-aee808950f38.PNG)
